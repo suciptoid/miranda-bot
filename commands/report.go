@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"miranda-bot/models"
+	"time"
 
 	tg "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 )
@@ -12,6 +13,15 @@ import (
 func (c Command) Report() {
 
 	if c.Message.ReplyToMessage != nil {
+
+		if time.Since(c.Message.ReplyToMessage.Time()) >= 48*time.Hour {
+			notice := tg.NewMessage(c.Message.Chat.ID, "⚠️ Pesan ini sudah berumur 48 jam atau lebih, sehingga bot tidak bisa menghapusnya. Mohon admin menghapus pesan secara manual.")
+			notice.ReplyToMessageID = c.Message.MessageID
+			if _, err := c.Bot.Send(notice); err != nil {
+				log.Println("[report] Error send expired message notice", err)
+			}
+			return
+		}
 
 		// Check user reporter
 		var reporter models.User
@@ -50,8 +60,8 @@ func (c Command) Report() {
 
 			// Delete !report command
 			dr := tg.NewDeleteMessage(c.Message.Chat.ID, c.Message.MessageID)
-			if _, err := c.Bot.Send(dr); err != nil {
-				log.Println("[report] Error delete report message")
+			if _, err := c.Bot.Request(dr); err != nil {
+				log.Println("[report] Error delete report message", err)
 			}
 
 			return
@@ -86,8 +96,8 @@ func (c Command) Report() {
 
 		// Delete !report command
 		dr := tg.NewDeleteMessage(c.Message.Chat.ID, c.Message.MessageID)
-		if _, err := c.Bot.Send(dr); err != nil {
-			log.Println("[report] Error delete report message")
+		if _, err := c.Bot.Request(dr); err != nil {
+			log.Println("[report] Error delete report message", err)
 		}
 
 	} else {

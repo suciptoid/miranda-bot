@@ -266,7 +266,7 @@ func (app *App) handle(update tg.Update) {
 			} else {
 				// If it has captcha & message not match with code, delete message
 				vm := tg.NewDeleteMessage(update.Message.Chat.ID, update.Message.MessageID)
-				if _, err := app.Bot.Send(vm); err != nil {
+				if _, err := app.Bot.Request(vm); err != nil {
 					log.Println("[captcha] Error delete unverified user message", err)
 				} else {
 					log.Printf("[captcha:%d] Message deleted from unverified user!", update.Message.From.ID)

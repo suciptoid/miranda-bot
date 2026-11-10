@@ -18,7 +18,7 @@ func (cb *Callback) Report() {
 	// If reported message already deleted, delete report message
 	if cq.Message.ReplyToMessage == nil {
 		vm := tg.NewDeleteMessage(cq.Message.Chat.ID, cq.Message.MessageID)
-		if _, err := cb.Bot.Send(vm); err != nil {
+		if _, err := cb.Bot.Request(vm); err != nil {
 			log.Println("[report] Error delete vote message", err)
 		} else {
 			log.Println("[report] Vote message deleted!")
@@ -178,15 +178,17 @@ func (cb *Callback) Report() {
 		// Delete Reported Message
 		rm := tg.NewDeleteMessage(cq.Message.ReplyToMessage.Chat.ID, cq.Message.ReplyToMessage.MessageID)
 
-		if _, err := cb.Bot.Send(rm); err != nil {
-			log.Println("[report] Error delete reported message", err)
+		if _, err := cb.Bot.Request(rm); err != nil {
+			log.Printf("[report] Error delete reported message chat_id=%d message_id=%d: %v", rm.ChatID, rm.MessageID, err)
+			dtx.Rollback()
+			return
 		} else {
 			log.Println("[report] Reported message deleted!")
 		}
 
 		// Delete Vote
 		vm := tg.NewDeleteMessage(cq.Message.Chat.ID, cq.Message.MessageID)
-		if _, err := cb.Bot.Send(vm); err != nil {
+		if _, err := cb.Bot.Request(vm); err != nil {
 			log.Println("[report] Error delete vote message", err)
 		} else {
 			log.Println("[report] Vote message deleted!")
@@ -219,7 +221,7 @@ func (cb *Callback) Report() {
 
 		// Delete Vote
 		vm := tg.NewDeleteMessage(cq.Message.Chat.ID, cq.Message.MessageID)
-		if _, err := cb.Bot.Send(vm); err != nil {
+		if _, err := cb.Bot.Request(vm); err != nil {
 			log.Println("[report] Error delete vote message", err)
 		} else {
 			log.Println("[report] Vote message deleted!")
